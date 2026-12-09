@@ -1,0 +1,36 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "srlproperty",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "srlproperty.co.za",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.srlproperty.co.za",
+      "custom_domain": true
+    }
+  ],
+  "env": {
+    "dev": {
+      "name": "srlproperty-dev",
+      "workers_dev": false,
+      "assets": {
+        "directory": "./dist",
+        "not_found_handling": "404-page"
+      },
+      "routes": [
+        {
+          "pattern": "dev.srlproperty.co.za",
+          "custom_domain": true
+        }
+      ]
+    }
+  }
+}

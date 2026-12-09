@@ -10,7 +10,8 @@
     "dev:srl": "turbo run dev --filter=srl"
   },
   "devDependencies": {
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.14",
+    "wrangler": "^4.172.1"
   },
   "engines": {
     "node": ">=22.12.0"

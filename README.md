@@ -1,13 +1,15 @@
 # STP Group
 
-Turborepo monorepo with two [Astro v6](https://astro.build) sites.
+Turborepo monorepo with four [Astro v6](https://astro.build) sites. All four currently build as static sites.
 
-| App | Path | Dev URL |
-| --- | --- | --- |
-| STP (Sithembe) | `apps/stp` | http://localhost:4321 |
-| LME | `apps/lme` | http://localhost:4322 |
+| App | Path | Dev URL | Production domain in source |
+| --- | --- | --- | --- |
+| STP (Sithembe) | `apps/stp` | http://localhost:4321 | `https://sithembe.co.za/` |
+| LME | `apps/lme` | http://localhost:4322 | `https://livhuandmusa.co.za/` |
+| LMS | `apps/lms` | http://localhost:4323 | `https://lmsgas.co.za/` |
+| SRL | `apps/srl` | http://localhost:4324 | `https://srlproperty.co.za/` |
 
-STP routes: `/`, `/plant-hire`, `/plant-hire/[slug]`, `/services/grass-cutting`. Quote forms use **Resend** via `POST /api/quote` (Node adapter). See [docs/](./docs/) and `apps/stp/.env.example`.
+See the [Cloudflare migration guide](./docs/cloudflare-migration.md) for the static-build audit, deployment steps, and environment-variable inventory.
 
 Requires Node 22.12+.
 
@@ -22,7 +24,7 @@ Requires Node 22.12+.
 
 ```sh
 bun install
-bun run dev          # both sites
+bun run dev          # all four sites
 bun run dev:stp      # STP only
 bun run dev:lme      # LME only
 bun run build

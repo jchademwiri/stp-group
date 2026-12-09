@@ -7,6 +7,7 @@ import { tailwindcss } from "@repo/tailwind/vite";
 const root = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
+  site: "https://srlproperty.co.za",
   server: { port: 4324 },
   preview: { port: 4324 },
   vite: {

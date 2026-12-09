@@ -14,12 +14,12 @@ const stylesCss = readFileSync(resolve(srcDir, "styles.css"), "utf-8");
  * Requirements: 1.3, 1.5, 1.6
  */
 describe("theme.css — shared token existence", () => {
-  test("contains --color-charcoal", () => {
-    expect(themeCss).toContain("--color-charcoal");
+  test("contains --font-display", () => {
+    expect(themeCss).toContain("--font-display");
   });
 
-  test("contains --color-slate", () => {
-    expect(themeCss).toContain("--color-slate");
+  test("contains --color-brand-hover", () => {
+    expect(themeCss).toContain("--color-brand-hover");
   });
 
   test("contains --color-whatsapp", () => {
