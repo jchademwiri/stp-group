@@ -13,6 +13,6 @@
   },
   "dependencies": {
     "@repo/tailwind": "workspace:*",
-    "astro": "^6.3.7"
+    "astro": "^6.4.8"
   }
 }

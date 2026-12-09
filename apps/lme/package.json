@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "@repo/tailwind": "workspace:*",
-    "astro": "^6.3.7"
+    "astro": "^6.4.8"
   },
   "devDependencies": {
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.7"
   }
 }
