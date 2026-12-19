@@ -43,7 +43,9 @@ jobs:
 
       - name: Setup pnpm (if pnpm-lock.yaml exists)
         if: hashFiles('pnpm-lock.yaml') != ''
-        uses: pnpm/action-setup@v4
+        run: |
+          PNPM_SPEC=$(node -e 'try{const pm=require("./package.json").packageManager||"";console.log(pm.startsWith("pnpm@")?pm:"pnpm@10")}catch{console.log("pnpm@10")}')
+          npm install -g "$PNPM_SPEC"
 
       - name: Setup Bun (if bun.lock exists)
         if: hashFiles('bun.lock', 'bun.lockb') != ''
