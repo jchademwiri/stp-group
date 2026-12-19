@@ -102,7 +102,7 @@ jobs:
           fi
 
           ASSETS_DIR=""
-          if [ ! -d .cloudflare/output ] && [ -d dist ] && [ ! -d dist/_worker.js ] && ! grep -Eq 'main[[:space:]]*:' cloudflare.config.ts 2>/dev/null; then
+          if [ ! -d .cloudflare/output ] && [ -f dist/index.html ] && [ ! -d dist/_worker.js ] && [ ! -f wrangler.toml ] && [ ! -f wrangler.jsonc ] && ! grep -Eq '(main[[:space:]]*:|entrypoint)' cloudflare.config.ts 2>/dev/null; then
             ASSETS_DIR="./dist"
           fi
 
