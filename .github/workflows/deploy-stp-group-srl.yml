@@ -1,0 +1,107 @@
+name: Deploy to Cloudflare (Stp Group SRL)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - dev
+    paths:
+      - "apps/stp/**"
+      - "packages/**"
+      - "package.json"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "production"
+        type: choice
+        options:
+          - production
+          - staging
+
+concurrency:
+  group: cf-deploy-stp-group-srl-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy (stp-group-srl)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Setup pnpm (if pnpm-lock.yaml exists)
+        if: hashFiles('pnpm-lock.yaml') != ''
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Bun (if bun.lock exists)
+        if: hashFiles('bun.lock', 'bun.lockb') != ''
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: |
+          if [ -f pnpm-lock.yaml ]; then
+            pnpm install --frozen-lockfile
+          elif [ -f bun.lock ] || [ -f bun.lockb ]; then
+            bun install --frozen-lockfile
+          else
+            npm ci || npm install
+          fi
+
+      - name: Build project
+        working-directory: apps/stp
+        env:
+          INPUT_ENV: ${{ inputs.environment }}
+          PROD_SITE_URL: "https://www.srlproperty.co.za"
+          STAGING_SITE_URL: "https://dev-www.srlproperty.co.za"
+        run: |
+          if [ "${INPUT_ENV}" = "staging" ] || { [ -z "${INPUT_ENV}" ] && [ "${GITHUB_REF_NAME}" = "dev" ]; }; then
+            export SITE_URL="${STAGING_SITE_URL}"
+          else
+            export SITE_URL="${PROD_SITE_URL}"
+          fi
+          export PUBLIC_SITE_URL="${SITE_URL}"
+          echo "SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
+          echo "PUBLIC_SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
+          if [ -f pnpm-lock.yaml ] || [ -f ../../pnpm-lock.yaml ]; then
+            pnpm run build
+          elif [ -f bun.lock ] || [ -f bun.lockb ] || [ -f ../../bun.lock ] || [ -f ../../bun.lockb ]; then
+            bun run build
+          else
+            npm run build
+          fi
+
+      - name: Deploy Worker via cf
+        working-directory: apps/stp
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          INPUT_ENV: ${{ inputs.environment }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          APP_VER=$(node -e "try{const p=require('./package.json');console.log(p.version?'v'+p.version:'v0.1.0')}catch{console.log('v0.1.0')}")
+          COMMIT_MSG=$(git log -1 --no-merges --pretty=%s 2>/dev/null || git log -1 --pretty=%s)
+          DEPLOY_MSG="${APP_VER} - ${COMMIT_MSG}"
+
+          MODE_FLAG=""
+          if [ "${INPUT_ENV}" = "staging" ] || { [ -z "${INPUT_ENV}" ] && [ "${GITHUB_REF_NAME}" = "dev" ]; }; then
+            MODE_FLAG="--mode staging"
+          fi
+
+          ASSETS_DIR=""
+          if [ ! -d .cloudflare/output ] && [ -d dist ] && [ ! -d dist/_worker.js ] && ! grep -Eq 'main[[:space:]]*:' cloudflare.config.ts 2>/dev/null; then
+            ASSETS_DIR="./dist"
+          fi
+
+          npx -y cf deploy ${ASSETS_DIR} --force ${MODE_FLAG} --tag "${SHORT_SHA}" --message "${DEPLOY_MSG}"
