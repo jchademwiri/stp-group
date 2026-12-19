@@ -7,7 +7,7 @@ on:
       - master
       - dev
     paths:
-      - "apps/stp/**"
+      - "apps/srl/**"
       - "packages/**"
       - "package.json"
   workflow_dispatch:
@@ -60,7 +60,7 @@ jobs:
           fi
 
       - name: Build project
-        working-directory: apps/stp
+        working-directory: apps/srl
         env:
           INPUT_ENV: ${{ inputs.environment }}
           PROD_SITE_URL: "https://www.srlproperty.co.za"
@@ -83,7 +83,7 @@ jobs:
           fi
 
       - name: Deploy Worker via cf
-        working-directory: apps/stp
+        working-directory: apps/srl
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
